@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Name[pt_BR]=Relógio
+Comment=World clocks, alarms, stopwatch, and timer for Freesbee
+Comment[pt_BR]=Relógio mundial, alarmes, cronômetro e temporizador para o Freesbee
+Exec=freesbee-clock
+Icon=freesbee-clock
+Terminal=false
+Categories=Utility;Clock;
+Keywords=clock;time;world;timezone;alarm;stopwatch;timer;pomodoro;
+StartupNotify=true
