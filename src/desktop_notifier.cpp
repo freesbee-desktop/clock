@@ -5,14 +5,11 @@
 #include <QVariantMap>
 
 #if FREESBEE_CLOCK_HAS_DBUS
-#include <QDBusConnection>
-#include <QDBusInterface>
+#  include <QDBusConnection>
+#  include <QDBusInterface>
 #endif
 
-DesktopNotifier::DesktopNotifier(QObject *parent)
-    : QObject(parent)
-{
-}
+DesktopNotifier::DesktopNotifier(QObject *parent) : QObject(parent) { }
 
 void DesktopNotifier::send(const QString &title, const QString &body, Urgency urgency)
 {
@@ -27,12 +24,8 @@ void DesktopNotifier::send(const QString &title, const QString &body, Urgency ur
         hints.insert(QStringLiteral("urgency"), QVariant::fromValue(static_cast<uchar>(urgency)));
         hints.insert(QStringLiteral("desktop-entry"), QStringLiteral("freesbee-clock"));
         QVariantList args;
-        args << QStringLiteral("Clock")
-             << static_cast<quint32>(0)
-             << QStringLiteral("freesbee-clock")
-             << title
-             << body
-             << QStringList{}
+        args << QStringLiteral("Clock") << static_cast<quint32>(0)
+             << QStringLiteral("freesbee-clock") << title << body << QStringList{ }
              << hints
              // -1: the server decides, which for Critical means until
              // dismissed.

@@ -15,7 +15,7 @@ namespace {
 constexpr int kMaxCities = 32;
 constexpr int kMaxAlarms = 64;
 constexpr qint64 kMaxStateBytes = 1024LL * 1024LL;
-}
+} // namespace
 
 ClockStateStore::ClockStateStore(const QString &stateFilePath)
     : m_path(stateFilePath.isEmpty() ? defaultStateFilePath() : stateFilePath)
@@ -50,7 +50,8 @@ bool ClockStateStore::load(ClockState *stateOut) const
     const QJsonObject root = doc.object();
     ClockState st;
     st.use24Hour = root.value(QStringLiteral("use24Hour")).toBool(true);
-    st.lastTimerSeconds = qBound(1, root.value(QStringLiteral("lastTimerSeconds")).toInt(25 * 60), 24 * 3600);
+    st.lastTimerSeconds =
+            qBound(1, root.value(QStringLiteral("lastTimerSeconds")).toInt(25 * 60), 24 * 3600);
     st.lastTimerLabel = sanitizeText(root.value(QStringLiteral("lastTimerLabel")).toString(), 64);
 
     const QJsonArray citiesArr = root.value(QStringLiteral("cities")).toArray();
@@ -110,7 +111,8 @@ bool ClockStateStore::save(const ClockState &state) const
     QDir dir;
     if (!dir.mkpath(dirPath))
         return false;
-    QFile::setPermissions(dirPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+    QFile::setPermissions(dirPath,
+                          QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
 
     QJsonArray citiesArr;
     for (const WorldCity &c : state.cities) {

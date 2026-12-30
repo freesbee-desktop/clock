@@ -9,15 +9,9 @@
 
 using namespace freesbee::clock;
 
-ClockController::ClockController(bool demoMode,
-                                 bool startDark,
-                                 const QString &initialTab,
-                                 int cliTimerSeconds,
-                                 QObject *parent)
-    : QObject(parent)
-    , m_demoMode(demoMode)
-    , m_startDark(startDark)
-    , m_initialTab(initialTab)
+ClockController::ClockController(bool demoMode, bool startDark, const QString &initialTab,
+                                 int cliTimerSeconds, QObject *parent)
+    : QObject(parent), m_demoMode(demoMode), m_startDark(startDark), m_initialTab(initialTab)
 {
     if (m_demoMode) {
         loadDemoState();
@@ -25,11 +19,13 @@ ClockController::ClockController(bool demoMode,
         if (!m_store.load(&m_state)) {
             m_state.use24Hour = true;
             m_state.lastTimerSeconds = 25 * 60;
+            // clang-format off
             m_state.cities = {
                 {QStringLiteral("Europe/Lisbon"),    QStringLiteral("Lisbon"),   QStringLiteral("Portugal"),      QStringLiteral("Europe/Lisbon"),    false},
                 {QStringLiteral("America/New_York"), QStringLiteral("New York"), QStringLiteral("United States"), QStringLiteral("America/New_York"), false},
                 {QStringLiteral("Asia/Tokyo"),       QStringLiteral("Tokyo"),    QStringLiteral("Japan"),         QStringLiteral("Asia/Tokyo"),       false},
             };
+            // clang-format on
         }
 
         // Always prepend the local system city (deduplicated against saved cities)
@@ -95,7 +91,8 @@ QDateTime ClockController::currentReferenceTime() const
 {
     if (m_demoMode) {
         // Fixed deterministic reference time for --demo: 2026-12-27 15:52:00 UTC-3
-        return QDateTime(QDate(2026, 12, 27), QTime(15, 52, 0), QTimeZone::fromSecondsAheadOfUtc(-3 * 3600));
+        return QDateTime(QDate(2026, 12, 27), QTime(15, 52, 0),
+                         QTimeZone::fromSecondsAheadOfUtc(-3 * 3600));
     }
     return QDateTime::currentDateTime();
 }
@@ -119,16 +116,17 @@ double ClockController::timerProgress() const
 {
     if (m_timerTotalSec <= 0)
         return 0.0;
-    return qBound(0.0, static_cast<double>(m_timerRemainingSec) / static_cast<double>(m_timerTotalSec), 1.0);
+    return qBound(0.0,
+                  static_cast<double>(m_timerRemainingSec) / static_cast<double>(m_timerTotalSec),
+                  1.0);
 }
 
 QString ClockController::timerEndsAtText() const
 {
     if (m_timerRemainingSec <= 0)
         return tr("Finished");
-    const QDateTime ends = m_timerRunning
-        ? QDateTime::fromMSecsSinceEpoch(m_timerEndMs)
-        : currentReferenceTime().addSecs(m_timerRemainingSec);
+    const QDateTime ends = m_timerRunning ? QDateTime::fromMSecsSinceEpoch(m_timerEndMs)
+                                          : currentReferenceTime().addSecs(m_timerRemainingSec);
     return tr("Ends at %1").arg(formatClockTime(ends, m_state.use24Hour));
 }
 
@@ -150,7 +148,8 @@ QVariantList ClockController::searchCities(const QString &query) const
     return out;
 }
 
-void ClockController::addCity(const QString &timeZoneId, const QString &city, const QString &country)
+void ClockController::addCity(const QString &timeZoneId, const QString &city,
+                              const QString &country)
 {
     if (!isValidTimeZoneId(timeZoneId))
         return;
@@ -199,7 +198,8 @@ void ClockController::addAlarm(int hour, int minute, const QString &label, int d
     rebuildAlarms();
 }
 
-void ClockController::updateAlarm(const QString &id, int hour, int minute, const QString &label, int daysMask)
+void ClockController::updateAlarm(const QString &id, int hour, int minute, const QString &label,
+                                  int daysMask)
 {
     for (AlarmItem &a : m_state.alarms) {
         if (a.id == id) {
@@ -302,7 +302,7 @@ void ClockController::startTimerClock()
 void ClockController::toggleTimer()
 {
     if (m_timerRunning) {
-        updateTimer();          // keeps what is left at the moment of pausing
+        updateTimer(); // keeps what is left at the moment of pausing
         m_timerRunning = false;
     } else {
         if (m_timerRemainingSec <= 0)
@@ -342,7 +342,7 @@ void ClockController::snoozeAlert()
                 break;
             }
         }
-        saveState();            // a snooze survives quitting Clock
+        saveState(); // a snooze survives quitting Clock
         rebuildAlarms();
     }
     dismissAlert();
@@ -368,6 +368,7 @@ void ClockController::openExternalUrl(const QString &url)
 void ClockController::loadDemoState()
 {
     m_state.use24Hour = true;
+    // clang-format off
     m_state.cities = {
         {QStringLiteral("America/Sao_Paulo"), QStringLiteral("São Paulo"), QStringLiteral("Brazil"),        QStringLiteral("America/Sao_Paulo"), true},
         {QStringLiteral("Europe/Lisbon"),     QStringLiteral("Lisbon"),    QStringLiteral("Portugal"),      QStringLiteral("Europe/Lisbon"),     false},
@@ -379,15 +380,16 @@ void ClockController::loadDemoState()
         {QStringLiteral("a2"), 9,  30, QStringLiteral("Daily Standup"),  0x1F, true,  0},
         {QStringLiteral("a3"), 18, 0,  QStringLiteral("Stretch & walk"), 0x7F, false, 0},
     };
+    // clang-format on
 
     // Deterministic demo stopwatch at 01:24.38 with 4 laps
     m_swAccumulatedMs = 84380;
     m_swRunning = false;
     m_laps = {
-        {4, 18920, 84380},
-        {3, 24100, 65460},
-        {2, 20840, 41360},
-        {1, 20520, 20520},
+        { 4, 18920, 84380 },
+        { 3, 24100, 65460 },
+        { 2, 20840, 41360 },
+        { 1, 20520, 20520 },
     };
 
     // Deterministic demo Pomodoro timer at 18:42 remaining of 25:00
@@ -436,7 +438,9 @@ void ClockController::updateWorldTimes()
 
         // The abbreviation can change (summer time), so it lives here.
         QString abbr = c.isLocal ? tr("Local") : (tz.isValid() ? tz.abbreviation(dt) : QString());
-        QString sub = c.country.isEmpty() ? abbr : (abbr.isEmpty() ? c.country : (c.country + QStringLiteral(" · ") + abbr));
+        QString sub = c.country.isEmpty()
+                ? abbr
+                : (abbr.isEmpty() ? c.country : (c.country + QStringLiteral(" · ") + abbr));
 
         QVariantMap m;
         m.insert(QStringLiteral("subtitle"), sub);
@@ -539,8 +543,7 @@ void ClockController::checkAlarms()
         }
         // The time it was due, which after a sleep is not now.
         triggerAlert(a.label.isEmpty() ? tr("Alarm") : a.label,
-                     formatClockTime(due, m_state.use24Hour),
-                     a.id);
+                     formatClockTime(due, m_state.use24Hour), a.id);
     }
     if (alarmsDirty) {
         saveState();
@@ -562,12 +565,14 @@ void ClockController::updateTimer()
     if (m_timerRemainingSec <= 0) {
         m_timerRunning = false;
         emit timerChanged();
-        const QString label = m_timerLabel.isEmpty() ? tr("Timer finished") : tr("%1 finished").arg(m_timerLabel);
+        const QString label =
+                m_timerLabel.isEmpty() ? tr("Timer finished") : tr("%1 finished").arg(m_timerLabel);
         triggerAlert(label, formatCountdownSeconds(m_timerTotalSec));
     }
 }
 
-void ClockController::triggerAlert(const QString &title, const QString &subtitle, const QString &alarmId)
+void ClockController::triggerAlert(const QString &title, const QString &subtitle,
+                                   const QString &alarmId)
 {
     m_alertTitle = title;
     m_alertSubtitle = subtitle;

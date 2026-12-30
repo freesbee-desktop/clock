@@ -118,17 +118,17 @@ QString formatStopwatchMs(qint64 ms)
     const QString point = QLocale().decimalPoint();
     if (hours > 0) {
         return QStringLiteral("%1:%2:%3%4%5")
-            .arg(hours)
+                .arg(hours)
+                .arg(minutes, 2, 10, QLatin1Char('0'))
+                .arg(seconds, 2, 10, QLatin1Char('0'))
+                .arg(point)
+                .arg(centis, 2, 10, QLatin1Char('0'));
+    }
+    return QStringLiteral("%1:%2%3%4")
             .arg(minutes, 2, 10, QLatin1Char('0'))
             .arg(seconds, 2, 10, QLatin1Char('0'))
             .arg(point)
             .arg(centis, 2, 10, QLatin1Char('0'));
-    }
-    return QStringLiteral("%1:%2%3%4")
-        .arg(minutes, 2, 10, QLatin1Char('0'))
-        .arg(seconds, 2, 10, QLatin1Char('0'))
-        .arg(point)
-        .arg(centis, 2, 10, QLatin1Char('0'));
 }
 
 QString formatCountdownSeconds(int totalSeconds)
@@ -141,13 +141,13 @@ QString formatCountdownSeconds(int totalSeconds)
 
     if (hours > 0) {
         return QStringLiteral("%1:%2:%3")
-            .arg(hours)
-            .arg(minutes, 2, 10, QLatin1Char('0'))
-            .arg(seconds, 2, 10, QLatin1Char('0'));
+                .arg(hours)
+                .arg(minutes, 2, 10, QLatin1Char('0'))
+                .arg(seconds, 2, 10, QLatin1Char('0'));
     }
     return QStringLiteral("%1:%2")
-        .arg(minutes, 2, 10, QLatin1Char('0'))
-        .arg(seconds, 2, 10, QLatin1Char('0'));
+            .arg(minutes, 2, 10, QLatin1Char('0'))
+            .arg(seconds, 2, 10, QLatin1Char('0'));
 }
 
 QString formatClockTime(const QDateTime &dt, bool use24Hour)
@@ -181,8 +181,8 @@ QString formatRelativeOffset(const QDateTime &targetDt, const QDateTime &localDt
     const int remMin = absMin % 60;
 
     QString offStr = remMin == 0
-        ? QStringLiteral("%1%2h").arg(sign).arg(hrs)
-        : QStringLiteral("%1%2h%3m").arg(sign).arg(hrs).arg(remMin, 2, 10, QLatin1Char('0'));
+            ? QStringLiteral("%1%2h").arg(sign).arg(hrs)
+            : QStringLiteral("%1%2h%3m").arg(sign).arg(hrs).arg(remMin, 2, 10, QLatin1Char('0'));
 
     return QStringLiteral("%1 · %2").arg(dayWord, offStr);
 }
@@ -218,11 +218,12 @@ QString formatAlarmDays(int daysMask)
 QDateTime alarmDueBetween(const AlarmItem &alarm, const QDateTime &from, const QDateTime &to)
 {
     if (!alarm.enabled || !from.isValid() || !to.isValid() || to <= from)
-        return {};
+        return { };
 
     // A snooze replaces the alarm's own time until it goes off.
     if (alarm.snoozeUntilEpoch > 0) {
-        const QDateTime snooze = QDateTime::fromSecsSinceEpoch(alarm.snoozeUntilEpoch, to.timeZone());
+        const QDateTime snooze =
+                QDateTime::fromSecsSinceEpoch(alarm.snoozeUntilEpoch, to.timeZone());
         return snooze <= to ? snooze : QDateTime();
     }
 
@@ -237,11 +238,12 @@ QDateTime alarmDueBetween(const AlarmItem &alarm, const QDateTime &from, const Q
         if (at.isValid() && at > earliest && at <= to)
             return at;
     }
-    return {};
+    return { };
 }
 
 QVector<WorldCity> builtinCityCatalog()
 {
+    // clang-format off
     static const QVector<WorldCity> catalog = {
         {QStringLiteral("America/Sao_Paulo"),      QStringLiteral("São Paulo"),      QStringLiteral("Brazil"),         QStringLiteral("America/Sao_Paulo"),      false},
         {QStringLiteral("America/Recife"),         QStringLiteral("Recife"),         QStringLiteral("Brazil"),         QStringLiteral("America/Recife"),         false},
@@ -285,6 +287,7 @@ QVector<WorldCity> builtinCityCatalog()
         {QStringLiteral("Pacific/Auckland"),       QStringLiteral("Auckland"),       QStringLiteral("New Zealand"),    QStringLiteral("Pacific/Auckland"),       false},
         {QStringLiteral("UTC"),                    QStringLiteral("UTC"),            QStringLiteral("Coordinated Universal Time"), QStringLiteral("UTC"), false},
     };
+    // clang-format on
     return catalog;
 }
 
@@ -319,7 +322,8 @@ QVector<WorldCity> searchCities(const QString &query, int maxResults)
                 QString city = id.section(QLatin1Char('/'), -1);
                 city.replace(QLatin1Char('_'), QLatin1Char(' '));
                 const QString region = id.section(QLatin1Char('/'), 0, 0);
-                results.append(WorldCity{id, sanitizeText(city, 48), sanitizeText(region, 48), id, false});
+                results.append(WorldCity{ id, sanitizeText(city, 48), sanitizeText(region, 48), id,
+                                          false });
                 seen.insert(id);
             }
         }
@@ -343,13 +347,9 @@ WorldCity detectLocalCity()
     city.replace(QLatin1Char('_'), QLatin1Char(' '));
     if (city.isEmpty())
         city = QCoreApplication::translate("ClockUtils", "Local");
-    return WorldCity{
-        sysId.isEmpty() ? QStringLiteral("local") : sysId,
-        sanitizeText(city, 48),
-        QCoreApplication::translate("ClockUtils", "Local"),
-        sysId.isEmpty() ? QStringLiteral("UTC") : sysId,
-        true
-    };
+    return WorldCity{ sysId.isEmpty() ? QStringLiteral("local") : sysId, sanitizeText(city, 48),
+                      QCoreApplication::translate("ClockUtils", "Local"),
+                      sysId.isEmpty() ? QStringLiteral("UTC") : sysId, true };
 }
 
 } // namespace freesbee::clock

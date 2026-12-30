@@ -52,7 +52,8 @@ void testWorldClocksAndAlarms()
     expect(!found.isEmpty() && found.first().timeZoneId == QStringLiteral("Asia/Tokyo"),
            "offline catalog finds Tokyo");
 
-    const QDateTime localDt(QDate(2026, 12, 27), QTime(15, 52), QTimeZone::fromSecondsAheadOfUtc(-3 * 3600));
+    const QDateTime localDt(QDate(2026, 12, 27), QTime(15, 52),
+                            QTimeZone::fromSecondsAheadOfUtc(-3 * 3600));
     const QDateTime lisbonDt = localDt.toTimeZone(QTimeZone("Europe/Lisbon"));
     const QString rel = formatRelativeOffset(lisbonDt, localDt, false);
     expect(rel.contains(QStringLiteral("+3h")), "relative offset +3h computed");
@@ -101,9 +102,11 @@ void testWorldClocksAndAlarms()
 void testStopwatchFollowsLocale()
 {
     QLocale::setDefault(QLocale(QLocale::Portuguese, QLocale::Brazil));
-    expect(formatStopwatchMs(84380) == QStringLiteral("01:24,38"), "stopwatch uses the pt_BR decimal comma");
+    expect(formatStopwatchMs(84380) == QStringLiteral("01:24,38"),
+           "stopwatch uses the pt_BR decimal comma");
     QLocale::setDefault(QLocale::c());
-    expect(formatStopwatchMs(84380) == QStringLiteral("01:24.38"), "stopwatch uses the C decimal point");
+    expect(formatStopwatchMs(84380) == QStringLiteral("01:24.38"),
+           "stopwatch uses the C decimal point");
 }
 
 void testStateStoreAndSecurityBoundaries()
@@ -117,10 +120,11 @@ void testStateStoreAndSecurityBoundaries()
     st.lastTimerSeconds = 600;
     st.lastTimerLabel = QStringLiteral("Tea");
     st.cities = {
-        {QStringLiteral("Europe/Lisbon"), QStringLiteral("Lisbon"), QStringLiteral("Portugal"), QStringLiteral("Europe/Lisbon"), false},
+        { QStringLiteral("Europe/Lisbon"), QStringLiteral("Lisbon"), QStringLiteral("Portugal"),
+          QStringLiteral("Europe/Lisbon"), false },
     };
     st.alarms = {
-        {QStringLiteral("a1"), 8, 15, QStringLiteral("Standup"), 0x1F, true, 0},
+        { QStringLiteral("a1"), 8, 15, QStringLiteral("Standup"), 0x1F, true, 0 },
     };
 
     ClockStateStore store(stateFile);
@@ -132,7 +136,8 @@ void testStateStoreAndSecurityBoundaries()
 
     ClockState loaded;
     expect(store.load(&loaded), "ClockStateStore reloads cleanly");
-    expect(!loaded.use24Hour && loaded.lastTimerSeconds == 600 && loaded.cities.size() == 1 && loaded.alarms.size() == 1,
+    expect(!loaded.use24Hour && loaded.lastTimerSeconds == 600 && loaded.cities.size() == 1
+                   && loaded.alarms.size() == 1,
            "reloaded ClockState matches saved values");
 
     // Symlink refusal
@@ -147,14 +152,17 @@ void testStateStoreAndSecurityBoundaries()
     expect(!isValidTimeZoneId(QStringLiteral("../../etc/passwd")), "traversal timezone rejected");
     expect(!isValidTimeZoneId(QStringLiteral("Invalid/Not_A_Zone")), "unknown timezone rejected");
 
-    expect(isSafeExternalUrl(QStringLiteral("https://github.com/freesbee-desktop/clock")), "valid https URL allowed");
+    expect(isSafeExternalUrl(QStringLiteral("https://github.com/freesbee-desktop/clock")),
+           "valid https URL allowed");
     expect(!isSafeExternalUrl(QStringLiteral("http://example.com/")), "http rejected");
     expect(!isSafeExternalUrl(QStringLiteral("file:///etc/passwd")), "file:// rejected");
     expect(!isSafeExternalUrl(QStringLiteral("javascript:alert(1)")), "javascript: rejected");
-    expect(!isSafeExternalUrl(QStringLiteral("https://user:pass@example.com/")), "userinfo rejected");
+    expect(!isSafeExternalUrl(QStringLiteral("https://user:pass@example.com/")),
+           "userinfo rejected");
 
     const QString clean = sanitizeText(QStringLiteral("Wake\u202Eup\u2066!\u2069\x1B[31m"), 32);
-    expect(!clean.contains(QChar(0x202E)) && !clean.contains(QChar(0x2066)) && !clean.contains(QLatin1Char('\x1B')),
+    expect(!clean.contains(QChar(0x202E)) && !clean.contains(QChar(0x2066))
+                   && !clean.contains(QLatin1Char('\x1B')),
            "sanitizeText strips BiDi overrides/isolates and ANSI escapes");
 }
 

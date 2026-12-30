@@ -5,7 +5,8 @@
 
 // Desktop notifications through org.freedesktop.Notifications (the shell's
 // notification server on Freesbee).
-class DesktopNotifier : public QObject {
+class DesktopNotifier : public QObject
+{
     Q_OBJECT
 
 public:

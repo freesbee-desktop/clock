@@ -13,7 +13,8 @@
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
-class ClockController : public QObject {
+class ClockController : public QObject
+{
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("ClockController is provided as an initial property from C++.")
@@ -52,11 +53,9 @@ class ClockController : public QObject {
     Q_PROPERTY(QString alertSubtitle READ alertSubtitle NOTIFY alertChanged)
 
 public:
-    explicit ClockController(bool demoMode = false,
-                             bool startDark = false,
+    explicit ClockController(bool demoMode = false, bool startDark = false,
                              const QString &initialTab = QStringLiteral("world"),
-                             int cliTimerSeconds = -1,
-                             QObject *parent = nullptr);
+                             int cliTimerSeconds = -1, QObject *parent = nullptr);
     ~ClockController() override;
 
     QString appVersion() const;
@@ -91,12 +90,14 @@ public:
 
     // World Clock actions
     Q_INVOKABLE QVariantList searchCities(const QString &query) const;
-    Q_INVOKABLE void addCity(const QString &timeZoneId, const QString &city, const QString &country);
+    Q_INVOKABLE void addCity(const QString &timeZoneId, const QString &city,
+                             const QString &country);
     Q_INVOKABLE void removeCity(const QString &id);
 
     // Alarm actions
     Q_INVOKABLE void addAlarm(int hour, int minute, const QString &label, int daysMask);
-    Q_INVOKABLE void updateAlarm(const QString &id, int hour, int minute, const QString &label, int daysMask);
+    Q_INVOKABLE void updateAlarm(const QString &id, int hour, int minute, const QString &label,
+                                 int daysMask);
     Q_INVOKABLE void toggleAlarm(const QString &id);
     Q_INVOKABLE void deleteAlarm(const QString &id);
 
@@ -106,7 +107,7 @@ public:
     Q_INVOKABLE void resetStopwatch();
 
     // Timer actions
-    Q_INVOKABLE void setTimerPreset(int seconds, const QString &label = {});
+    Q_INVOKABLE void setTimerPreset(int seconds, const QString &label = { });
     Q_INVOKABLE void toggleTimer();
     Q_INVOKABLE void resetTimer();
     Q_INVOKABLE void addOneMinute();
@@ -139,7 +140,7 @@ private:
     void rebuildAlarms();
     void rebuildLaps();
     void onSecondTick();
-    void triggerAlert(const QString &title, const QString &subtitle, const QString &alarmId = {});
+    void triggerAlert(const QString &title, const QString &subtitle, const QString &alarmId = { });
 
     bool m_demoMode = false;
     bool m_startDark = false;
@@ -174,7 +175,7 @@ private:
     QString m_alertSubtitle;
     QString m_alertAlarmId;
     QHash<QString, QString> m_lastFiredByAlarm;
-    QDateTime m_lastAlarmCheck;   // alarms due since then ring on the next tick
+    QDateTime m_lastAlarmCheck; // alarms due since then ring on the next tick
 
     QTimer m_secondTimer;
     QTimer m_swTimer;

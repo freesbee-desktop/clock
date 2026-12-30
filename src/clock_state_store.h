@@ -5,9 +5,10 @@
 
 namespace freesbee::clock {
 
-class ClockStateStore {
+class ClockStateStore
+{
 public:
-    explicit ClockStateStore(const QString &stateFilePath = {});
+    explicit ClockStateStore(const QString &stateFilePath = { });
 
     static QString defaultStateFilePath();
 
