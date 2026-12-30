@@ -1,5 +1,6 @@
 # Builds freesbee-clock on FreeBSD, runs core & security unit tests,
 # checks QML with qmllint, and runs the offscreen smoke test (tools/ci/smoke.sh).
+# On Linux, checks the C++ style: clang-format on the changed lines, and clang-tidy.
 name: CI
 
 on:
@@ -16,6 +17,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  style:
+    name: Code style
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tools
+        run: pipx install clang-format==23.1.8 && pipx install clang-tidy==23.1.8
+
+      # Only the lines this push or pull request changes, so old code never blocks new work.
+      - name: Format
+        run: |
+          base=${{ github.event.pull_request.base.sha || github.event.before }}
+          case "$base" in
+            ""|0000000000000000000000000000000000000000) echo "No base commit to compare with"; exit 0 ;;
+          esac
+          git fetch --depth=1 origin "$base"
+          git clang-format --diff "$base" -- '*.cpp' '*.h'
+
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.11.3"
+          cache: true
+
+      # clang-tidy reads the compile database, and the build makes the headers moc generates.
+      - name: Build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ninja-build libgl1-mesa-dev libxkbcommon-dev
+          cmake -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cmake --build build
+
+      - name: Static checks
+        run: |
+          git ls-files 'src/*.cpp' 'tests/*.cpp' \
+            | xargs clang-tidy -p build --quiet --warnings-as-errors='*'
+
   freebsd:
     name: FreeBSD ${{ matrix.release }}
     runs-on: ubuntu-latest

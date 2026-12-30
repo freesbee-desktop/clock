@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame.
+# Enable with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: formatted with Freesbee's clang-format
+47c73a6e4235fbe005b73aa61c1002b7d7c253cc
