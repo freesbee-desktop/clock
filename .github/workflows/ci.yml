@@ -1,5 +1,6 @@
 # Builds freesbee-clock on FreeBSD, runs core & security unit tests,
-# checks QML with qmllint, and runs the offscreen smoke test (tools/ci/smoke.sh).
+# checks QML with qmllint, runs the offscreen smoke test (tools/ci/smoke.sh)
+# and checks the app icon against the guidelines (tools/icon-lint.py).
 # On Linux, checks the C++ style: clang-format on the changed lines, and clang-tidy.
 name: CI
 
@@ -74,7 +75,7 @@ jobs:
           release: ${{ matrix.release }}
           usesh: true
           prepare: |
-            pkg install -y cmake ninja git pkgconf qt6-base qt6-declarative qt6-tools
+            pkg install -y cmake ninja git pkgconf qt6-base qt6-declarative qt6-tools python3 librsvg2-rust
           run: |
             set -e
             freebsd-version
@@ -85,6 +86,7 @@ jobs:
             ctest --test-dir build --output-on-failure
             cmake --build build --target freesbee-clock_qmllint
             sh tools/ci/smoke.sh build shots
+            python3 tools/icon-lint.py assets/icons
 
       - name: Upload screenshots
         if: always()
