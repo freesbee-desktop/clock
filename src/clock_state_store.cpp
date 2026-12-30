@@ -9,6 +9,8 @@
 #include <QJsonObject>
 #include <QSaveFile>
 
+#include <utility>
+
 namespace freesbee::clock {
 
 namespace {
@@ -55,7 +57,7 @@ bool ClockStateStore::load(ClockState *stateOut) const
     st.lastTimerLabel = sanitizeText(root.value(QStringLiteral("lastTimerLabel")).toString(), 64);
 
     const QJsonArray citiesArr = root.value(QStringLiteral("cities")).toArray();
-    for (const QJsonValue &val : citiesArr) {
+    for (const auto &val : citiesArr) {
         if (st.cities.size() >= kMaxCities)
             break;
         if (!val.isObject())
@@ -75,7 +77,7 @@ bool ClockStateStore::load(ClockState *stateOut) const
     }
 
     const QJsonArray alarmsArr = root.value(QStringLiteral("alarms")).toArray();
-    for (const QJsonValue &val : alarmsArr) {
+    for (const auto &val : alarmsArr) {
         if (st.alarms.size() >= kMaxAlarms)
             break;
         if (!val.isObject())
@@ -97,7 +99,7 @@ bool ClockStateStore::load(ClockState *stateOut) const
         st.alarms.append(a);
     }
 
-    *stateOut = st;
+    *stateOut = std::move(st);
     return true;
 }
 

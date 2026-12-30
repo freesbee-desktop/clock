@@ -9,6 +9,10 @@
 
 using namespace freesbee::clock;
 
+namespace {
+constexpr int kSnoozeSeconds = 9 * 60;
+} // namespace
+
 ClockController::ClockController(bool demoMode, bool startDark, const QString &initialTab,
                                  int cliTimerSeconds, QObject *parent)
     : QObject(parent), m_demoMode(demoMode), m_startDark(startDark), m_initialTab(initialTab)
@@ -334,7 +338,7 @@ void ClockController::addOneMinute()
 void ClockController::snoozeAlert()
 {
     if (!m_alertAlarmId.isEmpty()) {
-        const qint64 until = QDateTime::currentSecsSinceEpoch() + 9 * 60;
+        const qint64 until = QDateTime::currentSecsSinceEpoch() + kSnoozeSeconds;
         for (AlarmItem &a : m_state.alarms) {
             if (a.id == m_alertAlarmId) {
                 a.snoozeUntilEpoch = until;
